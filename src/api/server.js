@@ -1,6 +1,8 @@
 import express from 'express';
+import swaggerUi from 'swagger-ui-express';
 import documentationRoutes from './routes/documentation.js';
 import healthRoutes from './routes/health.js';
+import { swaggerDefinition } from './swagger.js';
 import config from '../config/index.js';
 
 /**
@@ -21,6 +23,14 @@ app.use((req, res, next) => {
 // Routes
 app.use('/health', healthRoutes);
 app.use('/api/documentation', documentationRoutes);
+
+// Swagger UI
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDefinition, {
+  swaggerOptions: {
+    persistAuthorization: true,
+  },
+  customCss: '.swagger-ui .topbar { display: none }',
+}));
 
 // 404 Handler
 app.use((req, res) => {
@@ -45,6 +55,7 @@ const server = app.listen(config.port, () => {
   console.log(`Server running on port ${config.port}`);
   console.log(`Environment: ${config.env}`);
   console.log(`Health check: http://localhost:${config.port}/health`);
+  console.log(`API Docs (Swagger): http://localhost:${config.port}/api-docs`);
   console.log(`API: http://localhost:${config.port}/api/documentation\n`);
 });
 

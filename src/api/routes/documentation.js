@@ -8,6 +8,24 @@ import ExportService from '../../services/exportService.js';
 const router = express.Router();
 
 /**
+ * Documentation API root endpoint
+ * GET /api/documentation
+ */
+router.get('/', (req, res) => {
+  res.json({
+    success: true,
+    message: 'Auto Doc Generator API',
+    version: '1.0.0',
+    endpoints: {
+      generate: 'POST /api/documentation/generate - Générer la documentation',
+      analyze: 'POST /api/documentation/analyze - Analyser le code',
+      stats: 'GET /api/documentation/stats - Obtenir les statistiques',
+    },
+    docs: 'http://localhost:3000/api-docs',
+  });
+});
+
+/**
  * Generate documentation for a file
  * POST /api/documentation/generate
  */
@@ -186,11 +204,11 @@ router.post('/generate-directory', async (req, res, next) => {
 
 /**
  * Get documentation statistics
- * POST /api/documentation/stats
+ * GET /api/documentation/stats
  */
-router.post('/stats', async (req, res, next) => {
+router.get('/stats', async (req, res, next) => {
   try {
-    const { filePath, dirPath } = req.body;
+    const { filePath, dirPath } = req.query;
 
     if (!filePath && !dirPath) {
       return res.status(400).json({
